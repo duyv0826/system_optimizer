@@ -1,0 +1,4 @@
+{
+  "temp_threshold_mb": 1024.0,
+  "disk_alert_percent": 90.0
+}

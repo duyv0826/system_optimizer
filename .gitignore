@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# runtime logs (generated)
+logs/
+
+# internal working memory (do not publish)
+.workbuddy/
+
+# editors / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
