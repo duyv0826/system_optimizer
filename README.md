@@ -1,7 +1,27 @@
 # Windows 系统性能检测与优化工具（system_optimizer）
 
+![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
+![psutil](https://img.shields.io/badge/psutil-7.2.2-blue)
+![Tests](https://img.shields.io/badge/tests-passing-brightgreen)
+![Platform](https://img.shields.io/badge/Platform-Windows-0078D6?logo=windows&logoColor=white)
+
 一个「安全克制」的 Windows 性能检测与优化脚本：系统层**只读检测 + 安全清理**，浏览器层**完全只读**。
 所有写操作（删文件、改配置、注册计划任务）执行前均单独确认，并写入审计日志，可追溯、不触碰隐私。
+
+## 使用流程
+
+```mermaid
+flowchart TD
+    A[开始: Python 3.13 + psutil] --> B{选择命令}
+    B -->|"只读巡检 生成报告"| C["--scan"]
+    B -->|"预览删除 不实际删"| D["--clean --dry-run"]
+    B -->|"实时监控"| E["--monitor"]
+    B -->|"自动只读巡检"| F["--daemon 注册计划任务"]
+    C --> G[生成进程 / 资源报告]
+    D --> H[预览将删内容, 不确认不删不写审计]
+    E --> I[实时 CPU / 内存 / 磁盘]
+    F --> J[每日 09:00 只读巡检]
+```
 
 ## 环境要求
 
