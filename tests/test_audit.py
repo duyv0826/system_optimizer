@@ -4,6 +4,7 @@
 import json
 import os
 import time
+from unittest.mock import patch
 
 import core.audit as audit
 
@@ -93,19 +94,16 @@ def test_send_toast_suppressed_records_backend_tried(tmp_path, monkeypatch):
 def test_send_toast_non_silent_no_suppress_record(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(audit, "_try_import", lambda name, pip_name=None: None)
-    # 非 silent：绝不写 toast_suppressed 审计（那是 silent 模式专用）。
-    # 注：非 silent 且无 GUI 后端时走 ctypes 兜底，在 Windows 上可能成功并写
-    # toast_sent(backend_used=ctypes) 审计 —— 这正是「ctypes 后端可追溯」的预期行为，
-    # 故此处只断言不会出现 suppressed 记录，不依赖具体环境是否弹窗。
-    audit.send_toast("巡检告警", "临时文件超阈值", silent=False)
+    # 模拟 Windows 兜底通知，避免无人值守的测试等待真实弹窗关闭。
+    with patch("ctypes.windll", create=True) as windll:
+        backend = audit.send_toast("巡检告警", "临时文件超阈值", silent=False)
+        windll.user32.MessageBoxW.assert_called_once_with(0, "临时文件超阈值", "巡检告警", 0x30)
+
+    assert backend == "ctypes"
     maint = tmp_path / "logs" / "maintenance.jsonl"
-    if maint.exists():
-        recs = [
-            json.loads(l)
-            for l in maint.read_text(encoding="utf-8").splitlines()
-            if l.strip()
-        ]
-        assert all(r["event"] != "toast_suppressed" for r in recs)
+    events = [json.loads(line) for line in maint.read_text(encoding="utf-8").splitlines()]
+    assert [record["event"] for record in events] == ["toast_sent"]
+    assert events[0]["backend_used"] == "ctypes"
 
 
 def test_toast_backends_registry():
